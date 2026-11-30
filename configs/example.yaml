@@ -1,0 +1,31 @@
+schema_version: 1
+models:
+  - name: RRU-3.5G-H
+    power_class: high
+    bands:
+      - name: n78
+        dl_mhz: [3300, 3800]
+        bandwidths: [20, 40, 60, 80, 100]
+      - name: n41
+        dl_mhz: [2496, 2690]
+        bandwidths: [20, 40, 60]
+    limits:
+      - metric: max_output_power
+        value: 46.0
+        unit: dBm
+        condition: TDD 单通道
+      - metric: aclr
+        value: 45.0
+        unit: dB
+        condition: offset 10MHz
+  - name: RRU-2.6G-M
+    power_class: medium
+    bands:
+      - name: n41
+        dl_mhz: [2496, 2690]
+        bandwidths: [20, 40]
+    limits:
+      - metric: max_output_power
+        value: 43.0
+        unit: dBm
+        condition: TDD 单通道
