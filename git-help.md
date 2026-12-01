@@ -13,3 +13,10 @@ git config --global username "XXX@.XXX.com"
 git init
 
 会自动创建.git
+
+
+上传文件
+
+git add git-help.md
+
+git commit -m "add git help notes"
