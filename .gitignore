@@ -11,6 +11,7 @@ venv/
 htmlcov/
 report.html
 allure-results/
+artifacts/
 .env
 .idea/
 .vscode/
