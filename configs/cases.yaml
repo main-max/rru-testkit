@@ -1,0 +1,27 @@
+# 用例数据文件：新增用例只需在 cases 下追加一项，无需修改框架代码
+cases:
+  - id: limit-aclr-fail
+    kind: limit_pass
+    description: ACLR 实测 47.2 dB 超出 45 dB 限值，判定应为不通过
+    params: {measured: 47.2, limit: 45.0}
+    expect: false
+  - id: bw-n78-100m
+    kind: bandwidth_supported
+    description: n78 支持 100MHz 信道带宽
+    params: {bandwidth: 100, supported: [20, 40, 60, 80, 100]}
+    expect: true
+  - id: aclr-margin-calc
+    kind: aclr_margin
+    description: 限值 45 dB、实测 42.5 dB，余量应为 2.5 dB
+    params: {measured: 42.5, limit: 45.0}
+    expect: 2.5
+  - id: power-46dbm
+    kind: dbm_to_watt
+    description: 46 dBm 约等于 39.81 W
+    params: {dbm: 46.0}
+    expect: 39.81
+  - id: freq-n78-3500
+    kind: freq_in_band
+    description: 3500MHz 落在 n78 的 3300-3800MHz 范围内
+    params: {freq: 3500, range: [3300, 3800]}
+    expect: true

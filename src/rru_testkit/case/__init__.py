@@ -1,4 +1,7 @@
-"""用例层：RRU 测试用例的编排与判定。
+"""用例层：数据驱动的用例定义、加载与检查注册。"""
 
-后续在此实现用例基类、步骤封装与断言工具。
-"""
+from rru_testkit.case.checks import CHECKS, CheckFn
+from rru_testkit.case.loader import load_cases
+from rru_testkit.case.models import CaseSpec
+
+__all__ = ["CHECKS", "CaseSpec", "CheckFn", "load_cases"]
