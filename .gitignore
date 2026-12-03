@@ -10,6 +10,7 @@ venv/
 .coverage
 htmlcov/
 report.html
+reports/
 allure-results/
 artifacts/
 # 二进制文档不入库，统一用 Markdown 维护

@@ -10,7 +10,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-cov", "pydantic", "pyyaml", "typer", "ruff", "pyright", "pre-commit"]
+dev = ["pytest>=8", "pytest-html", "pytest-cov", "pydantic", "pyyaml", "typer", "ruff", "pyright", "pre-commit"]
 
 [project.entry-points.pytest11]
 rru-testkit = "rru_testkit.report.pytest_plugin"
@@ -21,6 +21,7 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+addopts = "--html=reports/report.html --self-contained-html"
 
 [tool.ruff]
 line-length = 100
