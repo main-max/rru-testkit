@@ -49,6 +49,32 @@ def test_duplicate_band_rejected() -> None:
         )
 
 
+def test_limits_are_traceable_to_spec(example_config: Config) -> None:
+    """每个限值都必须带规范表号出处（完成标准：可追溯到表号）。"""
+    limits = [lim for m in example_config.models for lim in m.limits]
+    assert len(limits) >= 3
+    for lim in limits:
+        assert lim.spec_ref, f"{lim.metric} 缺少 spec_ref 表号出处"
+
+
+def test_limit_without_spec_ref_rejected() -> None:
+    with pytest.raises(ValidationError):
+        Config.model_validate(
+            {
+                "models": [
+                    {
+                        "name": "RRU-X",
+                        "power_class": "low",
+                        "bands": [{"name": "n78", "dl_mhz": [3300, 3800], "bandwidths": [20]}],
+                        "limits": [
+                            {"metric": "aclr", "value": 45.0, "unit": "dB", "condition": "TDD"}
+                        ],
+                    }
+                ]
+            }
+        )
+
+
 def test_invalid_frequency_range_rejected() -> None:
     with pytest.raises(ValidationError):
         Config.model_validate(

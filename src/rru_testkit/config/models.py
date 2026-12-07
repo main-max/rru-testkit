@@ -24,12 +24,13 @@ class Bandwidth(IntEnum):
 
 
 class Limit(BaseModel):
-    """单项指标限值。"""
+    """单项指标限值，必须可追溯到 3GPP 规范表号。"""
 
     metric: str = Field(min_length=1)
     value: float
     unit: Literal["dBm", "dB", "dBc", "%", "MHz"]
-    condition: str = ""
+    condition: str = Field(default="", description="适用测试条件：频段/带宽/基站等级/波形等")
+    spec_ref: str = Field(min_length=1, description="限值出处，如 TS 36.104 Table 6.6.2.1-2")
 
 
 class Band(BaseModel):

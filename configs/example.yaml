@@ -10,14 +10,16 @@ models:
         dl_mhz: [2496, 2690]
         bandwidths: [20, 40, 60]
     limits:
-      - metric: max_output_power
-        value: 46.0
-        unit: dBm
-        condition: TDD 单通道
       - metric: aclr
         value: 45.0
         unit: dB
-        condition: offset 10MHz
+        condition: 非成对频谱 TDD（Band 41/n41），E-TM1.1，BWConfig 方波参考滤波
+        spec_ref: TS 36.104 Table 6.6.2.1-2
+      - metric: evm
+        value: 8.0
+        unit: "%"
+        condition: PDSCH 64QAM，10 ms 内覆盖所有分配 RB 取均方根
+        spec_ref: TS 36.104 Table 6.5-2
   - name: RRU-2.6G-M
     power_class: medium
     bands:
@@ -25,7 +27,8 @@ models:
         dl_mhz: [2496, 2690]
         bandwidths: [20, 40]
     limits:
-      - metric: max_output_power
-        value: 43.0
+      - metric: rated_power_max
+        value: 38.0
         unit: dBm
-        condition: TDD 单通道
+        condition: Medium Range BS，单载波额定输出功率上限
+        spec_ref: TS 36.104 Table 6.2-1
