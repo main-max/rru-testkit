@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from enum import IntEnum
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
+
+from rru_testkit.exceptions import ConfigValidationError
 
 
 class Bandwidth(IntEnum):
@@ -79,9 +82,53 @@ class TestConfig(BaseModel):
         return self
 
 
+def _format_loc(loc: tuple[Any, ...]) -> str:
+    """把 pydantic 的 loc 元组格式化成 models[0].bands[0].dl_mhz。"""
+    text = ""
+    for seg in loc:
+        if isinstance(seg, int):
+            text += f"[{seg}]"
+        else:
+            text = f"{text}.{seg}" if text else str(seg)
+    return text or "<root>"
+
+
+def _friendly_message(err: Mapping[str, Any]) -> str:
+    """把常见 pydantic 错误翻译成中文提示。"""
+    err_type = err["type"]
+    ctx = err.get("ctx") or {}
+    if err_type == "enum":
+        expected = str(ctx.get("expected", "")).replace(" or ", " 或 ")
+        return f"取值不合法，可选值为 {expected}"
+    if err_type == "value_error":
+        return str(err["msg"]).removeprefix("Value error, ")
+    if err_type == "string_pattern_mismatch":
+        return f"格式不匹配，需符合正则 {ctx.get('pattern', '')}"
+    if err_type == "too_short":
+        return f"长度不足，至少需要 {ctx.get('min_length', '')} 个字符"
+    if err_type == "missing":
+        return "缺少必填字段"
+    return str(err["msg"])
+
+
+def _format_validation_error(path: str | Path, exc: ValidationError) -> str:
+    """生成带定位信息的多行中文报错，快速定位非法配置。"""
+    lines = [f"配置校验失败: {path}（共 {exc.error_count()} 处问题）"]
+    for err in exc.errors():
+        loc = _format_loc(tuple(err["loc"]))
+        detail = _friendly_message(err)
+        if err["type"] != "missing":
+            detail += f"（实际值: {err.get('input')!r}）"
+        lines.append(f"  - {loc}: {detail}")
+    return "\n".join(lines)
+
+
 def load_config(path: str | Path) -> TestConfig:
-    """读取 YAML 配置并校验。"""
+    """读取 YAML 配置并校验，失败时抛出带定位的中文报错。"""
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
-        raise ValueError(f"配置文件根节点必须是映射: {path}")
-    return TestConfig.model_validate(raw)
+        raise ConfigValidationError(f"配置文件根节点必须是映射: {path}")
+    try:
+        return TestConfig.model_validate(raw)
+    except ValidationError as exc:
+        raise ConfigValidationError(_format_validation_error(path, exc)) from exc

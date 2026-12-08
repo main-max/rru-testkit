@@ -1,10 +1,13 @@
 """配置模型校验用例。"""
 
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
-from rru_testkit.config import Bandwidth, RruModel
+from rru_testkit.config import Bandwidth, RruModel, load_config
 from rru_testkit.config import TestConfig as Config
+from rru_testkit.exceptions import ConfigValidationError
 
 
 def test_load_example_config(example_config: Config) -> None:
@@ -88,3 +91,110 @@ def test_invalid_frequency_range_rejected() -> None:
                 ]
             }
         )
+
+
+def _write_config(tmp_path: Path, text: str) -> Path:
+    path = tmp_path / "bad.yaml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_invalid_bandwidth_error_is_located(tmp_path: Path) -> None:
+    path = _write_config(
+        tmp_path,
+        """
+schema_version: 1
+models:
+  - name: RRU-X
+    power_class: low
+    bands:
+      - name: n78
+        dl_mhz: [3300, 3800]
+        bandwidths: [25]
+""",
+    )
+    with pytest.raises(ConfigValidationError) as exc_info:
+        load_config(path)
+    message = str(exc_info.value)
+    assert "配置校验失败" in message
+    assert "models[0].bands[0].bandwidths[0]" in message
+    assert "25" in message
+    assert "可选值" in message
+
+
+def test_invalid_frequency_range_error_is_located(tmp_path: Path) -> None:
+    path = _write_config(
+        tmp_path,
+        """
+schema_version: 1
+models:
+  - name: RRU-X
+    power_class: low
+    bands:
+      - name: n78
+        dl_mhz: [3800, 3300]
+        bandwidths: [20]
+""",
+    )
+    with pytest.raises(ConfigValidationError) as exc_info:
+        load_config(path)
+    message = str(exc_info.value)
+    assert "models[0].bands[0].dl_mhz" in message
+    assert "频段范围非法" in message
+
+
+def test_duplicate_model_names_error_is_reported(tmp_path: Path) -> None:
+    path = _write_config(
+        tmp_path,
+        """
+schema_version: 1
+models:
+  - name: RRU-X
+    power_class: low
+    bands:
+      - name: n78
+        dl_mhz: [3300, 3800]
+        bandwidths: [20]
+  - name: RRU-X
+    power_class: high
+    bands:
+      - name: n41
+        dl_mhz: [2496, 2690]
+        bandwidths: [20]
+""",
+    )
+    with pytest.raises(ConfigValidationError) as exc_info:
+        load_config(path)
+    assert "存在重名机型" in str(exc_info.value)
+
+
+def test_missing_spec_ref_error_is_located(tmp_path: Path) -> None:
+    path = _write_config(
+        tmp_path,
+        """
+schema_version: 1
+models:
+  - name: RRU-X
+    power_class: low
+    bands:
+      - name: n78
+        dl_mhz: [3300, 3800]
+        bandwidths: [20]
+    limits:
+      - metric: aclr
+        value: 45.0
+        unit: dB
+""",
+    )
+    with pytest.raises(ConfigValidationError) as exc_info:
+        load_config(path)
+    message = str(exc_info.value)
+    assert "models[0].limits[0].spec_ref" in message
+    assert "缺少必填字段" in message
+
+
+def test_non_mapping_root_rejected(tmp_path: Path) -> None:
+    path = _write_config(tmp_path, "- a\n- b\n")
+    with pytest.raises(ConfigValidationError) as exc_info:
+        load_config(path)
+    assert "根节点必须是映射" in str(exc_info.value)
