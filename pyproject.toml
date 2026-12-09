@@ -7,10 +7,13 @@ name = "rru-testkit"
 version = "0.1.0"
 description = "RRU 自动化测试工具包"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["typer"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-html", "pytest-cov", "pydantic", "pyyaml", "typer", "ruff", "pyright", "pre-commit"]
+dev = ["pytest>=8", "pytest-html", "pytest-cov", "pydantic", "pyyaml", "ruff", "pyright", "pre-commit"]
+
+[project.scripts]
+rru-testkit = "rru_testkit.cli:app"
 
 [project.entry-points.pytest11]
 rru-testkit = "rru_testkit.report.pytest_plugin"
