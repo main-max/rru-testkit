@@ -68,3 +68,9 @@ def test_run_failed_case_returns_nonzero(tmp_path: Path) -> None:
     result = runner.invoke(app, ["run", str(CONFIG), "--cases", str(path)])
     assert result.exit_code == 1
     assert "FAIL" in result.output
+
+
+def test_run_missing_cases_file_returns_nonzero(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["run", str(CONFIG), "--cases", str(tmp_path / "none.yaml")])
+    assert result.exit_code == 1
+    assert "用例读取失败" in result.output

@@ -23,6 +23,24 @@ def test_valid_bandwidth(bw: int) -> None:
     assert Bandwidth(bw) == bw
 
 
+def test_validation_error_chain(tmp_path: Path) -> None:
+    bad = tmp_path / "bad_chain.yaml"
+    bad.write_text(
+        "schema_version: 1\n"
+        "models:\n"
+        "  - name: RRU-X\n"
+        "    power_class: low\n"
+        "    bands:\n"
+        "      - name: n78\n"
+        "        dl_mhz: [3300, 3800]\n"
+        "        bandwidths: [25]\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ConfigValidationError) as excinfo:
+        load_config(bad)
+    assert isinstance(excinfo.value.__cause__, ValidationError)
+
+
 def test_invalid_bandwidth_rejected() -> None:
     with pytest.raises(ValidationError):
         Config.model_validate(

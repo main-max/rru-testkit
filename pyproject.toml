@@ -26,6 +26,13 @@ pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "--html=reports/report.html --self-contained-html"
 
+[tool.coverage.run]
+source = ["src/rru_testkit"]
+
+[tool.coverage.report]
+fail_under = 70
+show_missing = true
+
 [tool.ruff]
 line-length = 100
 

@@ -6,6 +6,8 @@ import pytest
 
 from rru_testkit.config import TestConfig, load_config
 
+pytest_plugins = ["pytester"]
+
 CONFIG_DIR = Path(__file__).resolve().parent.parent / "configs"
 
 
