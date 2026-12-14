@@ -51,3 +51,42 @@ def test_measure_raises_on_non_numeric_readback(monkeypatch: pytest.MonkeyPatch)
     )
     with pytest.raises(ScpiCommandError):
         sa.measure_channel_power(3.5e9, 100e6)
+
+
+def test_identify_returns_idn(monkeypatch: pytest.MonkeyPatch) -> None:
+    sa = SpectrumAnalyzer()
+    sa._connected = True
+    monkeypatch.setattr(sa, "query", lambda command: "  Rohde&Schwarz,FSW-26,100001,1.90  ")
+    assert sa.identify() == "Rohde&Schwarz,FSW-26,100001,1.90"
+
+
+def test_write_raises_when_not_connected() -> None:
+    sa = SpectrumAnalyzer()
+    with pytest.raises(InstrumentConnectionError):
+        sa.write("FREQ:CENT 3500MHz")
+
+
+def test_error_queue_returns_empty_when_no_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    sa = SpectrumAnalyzer()
+    sa._connected = True
+    monkeypatch.setattr(sa, "query", lambda command: '0,"No error"')
+    assert sa.error_queue() == []
+
+
+def test_error_queue_collects_until_zero(monkeypatch: pytest.MonkeyPatch) -> None:
+    sa = SpectrumAnalyzer()
+    sa._connected = True
+    replies = iter(['-113,"Undefined header"', '-222,"Data out of range"', '0,"No error"'])
+    monkeypatch.setattr(sa, "query", lambda command: next(replies))
+    assert sa.error_queue() == [
+        (-113, "Undefined header"),
+        (-222, "Data out of range"),
+    ]
+
+
+def test_error_queue_raises_on_unparsable_readback(monkeypatch: pytest.MonkeyPatch) -> None:
+    sa = SpectrumAnalyzer()
+    sa._connected = True
+    monkeypatch.setattr(sa, "query", lambda command: "garbage")
+    with pytest.raises(ScpiCommandError):
+        sa.error_queue()
